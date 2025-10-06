@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:audioplayers/audioplayers.dart';
 
 void main() => runApp(MyApp());
 
@@ -7,81 +9,89 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(home: CustomPopupExample());
+    return const MaterialApp(home: SpookyScaryApp());
   }
 }
 
-class CustomPopupExample extends StatelessWidget {
-  const CustomPopupExample({super.key});
+class SpookyScaryApp extends StatelessWidget {
+  const SpookyScaryApp({super.key});
 
-  void _showCustomPopup(BuildContext context) {
+  // --- Custom Jumpscare Function ---
+  void _showJumpScare(BuildContext context) async {
+    final player = AudioPlayer();
+    player.play(AssetSource('images/jumpscaresound.mp3'));
+
     showDialog(
       context: context,
-      barrierDismissible: true, // tap outside to close
+      barrierDismissible: false,
       builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: Colors.transparent, // transparent background
-          insetPadding: const EdgeInsets.all(16), // margin around popup
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 10,
-                  offset: Offset(0, 4),
-                ),
-              ],
+        // Close after 2 seconds automatically
+        Timer(const Duration(seconds: 2), () {
+          Navigator.of(context).pop();
+          player.stop();
+        });
+
+        return Stack(
+          children: [
+            // Fullscreen scary image
+            Positioned.fill(
+              child: Image.asset('images/jumpscare.png', fit: BoxFit.cover),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min, // wraps content
-              children: [
-                const Text(
-                  "Custom Popup",
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  "You can put any widgets you want here!",
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop(); // Close popup
-                      },
-                      child: const Text("Close"),
-                    ),
-                    const SizedBox(width: 10),
-                    ElevatedButton(
-                      onPressed: () {
-                        // Add custom logic here
-                      },
-                      child: const Text("Confirm"),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          ],
         );
       },
     );
   }
 
+  // --- Main App UI ---
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Custom Popup Example")),
+      appBar: AppBar(title: const Text("Spooky Scary App")),
       body: Center(
-        child: ElevatedButton(
-          onPressed: () => _showCustomPopup(context),
-          child: const Text("Show Popup"),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Positioned.fill(
+              child: Image.network(
+                "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExeDAyaWtnYWx3YXB4NmtrZ2QwbGVtZDlpdnA5cmpncWk1aXVhMzF3ZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3ohhwfAa9rbXaZe86c/giphy.gif", // 👈 your GIF link here
+                fit: BoxFit.cover,
+              ),
+            ),
+
+            const Text(
+              "What day is Halloween?",
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(
+                  onPressed: () => _showJumpScare(context),
+                  child: const Text("Oct 30"),
+                ),
+                const SizedBox(width: 15),
+                ElevatedButton(
+                  onPressed: () {
+                    // Correct answer
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Correct! 🎃 Halloween is Oct 31!"),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                  child: const Text("Oct 31"),
+                ),
+                const SizedBox(width: 15),
+                ElevatedButton(
+                  onPressed: () => _showJumpScare(context),
+                  child: const Text("Oct 32"),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
